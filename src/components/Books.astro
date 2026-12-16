@@ -3,12 +3,18 @@ import { getCollection } from "astro:content";
 import Card from './Card.astro';
 
 // Obtener colecciones
-const books = await getCollection("books");
-const mcuj = await getCollection("mcuj");
+// Un valor menor de `order` aparece primero. Así cada estreno puede priorizarse
+// desde el frontmatter de su archivo Markdown.
+const books = (await getCollection("books")).sort(
+  (a, b) => (a.data.order ?? Number.MAX_SAFE_INTEGER) - (b.data.order ?? Number.MAX_SAFE_INTEGER)
+);
+const mcuj = (await getCollection("mcuj")).sort(
+  (a, b) => Number(b.data.tags?.includes("Estreno") ?? false) - Number(a.data.tags?.includes("Estreno") ?? false)
+);
 const prayers = await getCollection("prayers");
 
 // Lógica para imágenes
-const images = import.meta.glob('../assets/*.{png,jpg,jpeg,webp}');
+const images = import.meta.glob('../assets/*.{png,jpg,jpeg,webp,svg}');
 const getImage = async (imgName: string) => {
   if (!imgName) return null;
   const imagePath = `../assets/${imgName}`;
@@ -45,7 +51,8 @@ const prayersWithImages = await Promise.all(
     <div class="flex space-x-2 mb-8 overflow-x-auto pb-2">
       <button 
         data-tab="books" 
-        class="px-4 py-2 rounded-t-lg font-medium transition-colors bg-[#a27e26] text-white"
+        class="px-4 py-2 rounded-t-lg font-medium transition-colors bg-gray-100 hover:bg-gray-200"
+        aria-pressed="false"
         onclick="setActiveTab('books')"
       >
         Libros
@@ -53,13 +60,15 @@ const prayersWithImages = await Promise.all(
       <button 
         data-tab="prayers" 
         class="px-4 py-2 rounded-t-lg font-medium transition-colors bg-gray-100 hover:bg-gray-200"
+        aria-pressed="false"
         onclick="setActiveTab('prayers')"
       >
         Oraciones
       </button>
       <button 
         data-tab="mcuj" 
-        class="px-4 py-2 rounded-t-lg font-medium transition-colors bg-gray-100 hover:bg-gray-200"
+        class="px-4 py-2 rounded-t-lg font-medium transition-colors bg-[#a27e26] text-white"
+        aria-pressed="true"
         onclick="setActiveTab('mcuj')"
       >
         Mensajes de la Casa Universal de Justicia
@@ -67,11 +76,12 @@ const prayersWithImages = await Promise.all(
     </div>
 
     <!-- Books Content -->
-    <div id="books-content" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div id="books-content" class="hidden grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
       {booksWithImages.map((book) => (
         <Card 
           title={book.data.title}
           imgSrc={book.img}
+          detailUrl={book.slug === '6-mashriqul-adhkar' ? `/books/${book.slug}/` : undefined}
           pubDate={book.data.pubDate}
           description={book.body}
           url={book.data.url}
@@ -100,15 +110,18 @@ const prayersWithImages = await Promise.all(
       ))}
     </div>
 
-    <!-- MCUJ Content (initially hidden) -->
-    <div id="mcuj-content" class="hidden grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+    <!-- MCUJ Content -->
+    <div id="mcuj-content" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
       {mcujWithImages.map((message) => (
         <Card 
           title={message.data.title}
           imgSrc={message.img}
+          detailUrl={message.slug === '01082014' ? '/mensajes/01082014/' : undefined}
+          detailLabel="Ver mensaje"
           pubDate={message.data.pubDate}
           description={message.body}
-          url={message.data.url}
+          url={message.slug === '01082014' ? '#' : message.data.url}
+          youtubeUrl={message.slug === '01082014' ? undefined : message.data.youtubeUrl}
           target={message.data.target}
           tags={message.data.tags || []}
           voices={message.data.voices || []}
@@ -134,6 +147,7 @@ const prayersWithImages = await Promise.all(
       
       // Update tab styles
       document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.tab === tab));
         if (btn.dataset.tab === tab) {
           btn.classList.add('bg-[#a27e26]', 'text-white');
           btn.classList.remove('bg-gray-100', 'hover:bg-gray-200');
@@ -145,7 +159,7 @@ const prayersWithImages = await Promise.all(
     }
     
     // Set initial active tab
-    document.addEventListener('DOMContentLoaded', () => setActiveTab('books'));
+    document.addEventListener('DOMContentLoaded', () => setActiveTab('mcuj'));
   </script>
 
   <style>

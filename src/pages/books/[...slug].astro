@@ -1,19 +1,73 @@
 ---
 import { getCollection, getEntryBySlug, render } from "astro:content";
+import Layout from "../../layouts/Layout.astro";
+import Menu from "../../components/menu.astro";
+import Footer from "../../components/Footer.astro";
+import "../../styles/global.css";
 
 export async function getStaticPaths() {
-  const posts = await getCollection('books');
-  return posts.map((post:any) => ({
-    params: { slug: post.slug },
-  }));
+  const enabledBookSlug = "6-mashriqul-adhkar";
+  const books = await getCollection("books", ({ slug }) => slug === enabledBookSlug);
+  return books.map((book) => ({ params: { slug: book.slug } }));
 }
 
 const { slug } = Astro.params;
-const entry = await getEntryBySlug('books', slug);
-if (!entry) {
+const enabledBookSlug = "6-mashriqul-adhkar";
+const entry = await getEntryBySlug("books", slug);
+if (!entry || slug !== enabledBookSlug) {
   throw new Error(`Book not found for slug: ${slug}`);
 }
+
+const images = import.meta.glob("../../assets/*.{png,jpg,jpeg,webp,svg}");
+const imagePath = `../../assets/${entry.data.image}`;
+const imageModule = images[imagePath] ? await images[imagePath]() : null;
+const coverUrl = imageModule?.default.src;
 const { Content } = await render(entry);
+const narration = entry.data.voices?.join(", ") || "Por definir";
+const postProduction = entry.data.postProduction || "Por definir";
 ---
-<h1 class="text-4xl font-bold text-brand-primary">{entry.data.title}</h1>
-<Content />
+
+<Layout title={entry.data.title} description={entry.data.description} image={coverUrl || "/og-image.jpg"} section="Audiolibros" tags={entry.data.tags || []}>
+  <Menu hideDesktopMenu hideMobileMenu />
+  <main class="bg-stone-50">
+    <section class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+      <a href="../../#content" class="inline-flex items-center gap-2 text-sm font-medium text-[#6b5218] hover:text-[#a27e26]">
+        <span aria-hidden="true">←</span> Volver a los audiolibros
+      </a>
+
+      <div class="mt-6 grid gap-8 lg:grid-cols-[minmax(280px,0.8fr)_minmax(0,1.2fr)] lg:items-start">
+        <div class="lg:sticky lg:top-24">
+          {coverUrl && <img src={coverUrl} alt={`Portada de ${entry.data.title}`} class="mx-auto w-full max-w-md rounded-xl shadow-xl" />}
+
+          <div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+            <a href={entry.data.youtubeUrl} target="_blank" rel="noopener noreferrer" class="rounded-lg bg-[#c4302b] px-4 py-3 text-center font-semibold text-white transition hover:bg-[#9d2723]">YouTube</a>
+            <a href={entry.data.spotifyUrl} target="_blank" rel="noopener noreferrer" class="rounded-lg bg-[#1db954] px-4 py-3 text-center font-semibold text-white transition hover:bg-[#159443]">Spotify</a>
+          </div>
+        </div>
+
+        <article class="rounded-xl bg-white p-6 shadow-sm sm:p-8">
+          <p class="text-sm font-semibold uppercase tracking-[0.18em] text-[#a27e26]">Audiolibro</p>
+          <h1 class="mt-2 text-3xl font-bold text-gray-900 sm:text-5xl">{entry.data.title}</h1>
+          <p class="mt-5 text-lg leading-relaxed text-gray-700">{entry.data.description}</p>
+
+          <dl class="mt-8 grid gap-5 border-y border-stone-200 py-6 sm:grid-cols-2">
+            <div>
+              <dt class="text-sm font-semibold text-gray-500">Narrador</dt>
+              <dd class="mt-1 text-gray-900">{narration}</dd>
+            </div>
+            <div>
+              <dt class="text-sm font-semibold text-gray-500">Postproducción</dt>
+              <dd class="mt-1 text-gray-900">{postProduction}</dd>
+            </div>
+          </dl>
+
+          <div class="prose mt-8 max-w-none text-gray-700">
+            <h2>Sinopsis</h2>
+            <Content />
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Layout>

@@ -5,7 +5,10 @@ interface Props {
   pubDate: string;
   description: string;
   url: string;
+  youtubeUrl?: string;
   target?: string;
+  detailUrl?: string;
+  detailLabel?: string;
   pdfUrl?: string;
   tags?: string[];
   voices?: string[];
@@ -17,12 +20,17 @@ const {
   pubDate, 
   description, 
   url, 
+  youtubeUrl,
   target, 
+  detailUrl,
+  detailLabel = "Ver audiolibro",
   pdfUrl, 
   tags = [], 
   voices = [] 
 } = Astro.props;
 const isDisabled = url === "#";
+const isRelease = tags.includes("Estreno");
+const languages = tags.filter((tag) => tag !== "Estreno");
 const id = `modal-${Math.random().toString(36).substr(2, 9)}`;
 ---
 
@@ -41,6 +49,11 @@ const id = `modal-${Math.random().toString(36).substr(2, 9)}`;
         src="/images/placeholder.png"
         class="aspect-square h-full w-full object-cover"
       />
+    )}
+    {isRelease && (
+      <span class="absolute top-0 left-0 rounded-br-lg bg-[#a27e26] px-3 py-2 text-xs font-bold uppercase tracking-wide text-white">
+        Estreno
+      </span>
     )}
     <div class="absolute top-0 right-0 bg-white/75 p-2 rounded-bl-lg">
       <time datetime={pubDate} class="block text-xs text-gray-700">
@@ -62,6 +75,15 @@ const id = `modal-${Math.random().toString(36).substr(2, 9)}`;
     
     <!-- Botones de acción -->
     <div class="mt-4 flex flex-wrap gap-2">
+      {detailUrl && (
+        <a
+          href={detailUrl}
+          class="flex-1 min-w-[120px] text-center bg-[#a27e26] hover:bg-[#8a6c21] text-white text-sm font-medium py-2 px-3 rounded transition"
+          onclick="event.stopPropagation()"
+        >
+          {detailLabel}
+        </a>
+      )}
       {!isDisabled && (
         <a
           href={url}
@@ -72,7 +94,19 @@ const id = `modal-${Math.random().toString(36).substr(2, 9)}`;
           <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
             <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" />
           </svg>
-          Escuchar
+          {youtubeUrl ? "Spotify" : "Escuchar"}
+        </a>
+      )}
+
+      {youtubeUrl && (
+        <a
+          href={youtubeUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex-1 min-w-[120px] text-center bg-[#a27e26] hover:bg-[#8a6c21] text-white text-sm font-medium py-2 px-3 rounded transition"
+          onclick="event.stopPropagation()"
+        >
+          YouTube
         </a>
       )}
       
@@ -117,7 +151,7 @@ const id = `modal-${Math.random().toString(36).substr(2, 9)}`;
           <div class="grid grid-cols-2 gap-4">
             <div>
               <h4 class="font-semibold">Idioma:</h4>
-              <p>{tags.length > 0 ? tags.join(', ') : 'No especificado'}</p>
+              <p>{languages.length > 0 ? languages.join(', ') : 'No especificado'}</p>
             </div>
             <div>
               <h4 class="font-semibold">Narrador:</h4>
@@ -132,7 +166,18 @@ const id = `modal-${Math.random().toString(36).substr(2, 9)}`;
                 target={target}
                 class="w-full text-center bg-[#a27e26] hover:bg-[#8a6c21] text-white font-bold py-2 px-4 rounded transition"
               >
-                Escuchar
+                {youtubeUrl ? "Spotify" : "Escuchar"}
+              </a>
+            )}
+
+            {youtubeUrl && (
+              <a
+                href={youtubeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="w-full text-center bg-[#a27e26] hover:bg-[#8a6c21] text-white font-bold py-2 px-4 rounded transition"
+              >
+                YouTube
               </a>
             )}
             

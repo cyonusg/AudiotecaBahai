@@ -1,5 +1,12 @@
 ---
 import Logo from "./logo.astro";
+
+interface Props {
+  hideDesktopMenu?: boolean;
+  hideMobileMenu?: boolean;
+}
+
+const { hideDesktopMenu = false, hideMobileMenu = false } = Astro.props;
 ---
 
 <header class="bg-white py-1 shadow-md sticky top-0 z-100">
@@ -15,119 +22,47 @@ import Logo from "./logo.astro";
         </a>
       </div>
 
-      <!-- Desktop Navigation -->
-      <div class="hidden md:flex md:items-center md:gap-6">
-        <nav aria-label="Global">
-          <ul class="flex items-center gap-6 text-sm">
-            <li>
-              <a
-                class="text-gray-600 transition font-medium a-official"
-                href="/#hero"
-              >
-                Inicio
-              </a>
-            </li>
-            <li>
-            <li>
-              <a
-                class="text-gray-600 transition font-medium a-official"
-                href="/#quienesSomos"
-              >
-                Quienes Somos
-              </a>
-            </li>
-            <li>
-              <a
-                class="text-gray-600 transition font-medium a-official"
-                href="/#content"
-              >
-                AudioLibros
-              </a>
-            </li>
-            <li>
-              <a
-                class="text-gray-600 transition font-medium a-official"
-                href="/#colaboradores"
-              >
-                Colaboradores
-              </a>
-            </li>
-          </ul>
-        </nav>
-      </div>
+      {!hideDesktopMenu && (
+        <div class="hidden md:flex md:items-center md:gap-6">
+          <nav aria-label="Global">
+            <ul class="flex items-center gap-6 text-sm">
+              <li><a class="text-gray-600 transition font-medium a-official" href="/#hero">Inicio</a></li>
+              <li><a class="text-gray-600 transition font-medium a-official" href="/#quienesSomos">Quienes Somos</a></li>
+              <li><a class="text-gray-600 transition font-medium a-official" href="/#content">AudioLibros</a></li>
+              <li><a class="text-gray-600 transition font-medium a-official" href="/#colaboradores">Colaboradores</a></li>
+            </ul>
+          </nav>
+        </div>
+      )}
 
-      <!-- Mobile Menu Button -->
-      <div class="md:hidden">
-        <button
-          id="menu-btn"
-          aria-label="Abrir menú"
-          aria-expanded="false"
-          class="p-2 text-gray-600 hover:text-indigo-600 rounded-md focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-600"
-        >
-          <svg
-            id="menu-icon-open"
-            class="h-6 w-6 block"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke-width="1.5"
-            stroke="currentColor"
-            aria-hidden="true"
+      {!hideMobileMenu && (
+        <div class="md:hidden">
+          <button
+            id="menu-btn"
+            aria-label="Abrir menú"
+            aria-expanded="false"
+            class="p-2 text-gray-600 hover:text-indigo-600 rounded-md focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-600"
           >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"></path>
-          </svg>
-          <svg
-            id="menu-icon-close"
-            class="h-6 w-6 hidden"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke-width="1.5"
-            stroke="currentColor"
-            aria-hidden="true"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M6 18L18 6M6 6l12 12"></path>
-          </svg>
-        </button>
-      </div>
+            <svg id="menu-icon-open" class="h-6 w-6 block" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"></path>
+            </svg>
+            <svg id="menu-icon-close" class="h-6 w-6 hidden" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+      )}
     </div>
 
-    <!-- Mobile Navigation Links -->
-    <div
-      id="mobile-menu"
-      class="hidden md:hidden absolute top-full left-0 w-full bg-white shadow-lg py-2"
-    >
-      <ul class="flex flex-col space-y-1 px-4 pb-3 pt-2">
-        <li>
-          <a
-            class="text-gray-600 transition hover:text-teal-600/75 font-medium a-official"
-            href="/#quienesSomos"
-          >
-            Quiénes somos
-          </a>
-        </li>
-        <li>
-          <a
-            class="text-gray-600 transition hover:text-teal-600/75 font-medium a-official"
-            href="/#content"
-          >
-            Audiolibros
-          </a>
-        </li>
-        <li>
-          <a
-            class="text-gray-600 transition hover:text-teal-600/75 font-medium a-official"
-            href="/#colaboradores"
-          >
-            Colaboradores
-          </a>
-        </li>
-      </ul>
-    </div>
+    {!hideMobileMenu && (
+      <div id="mobile-menu" class="hidden md:hidden absolute top-full left-0 w-full bg-white shadow-lg py-2">
+        <ul class="flex flex-col space-y-1 px-4 pb-3 pt-2">
+          <li><a class="text-gray-600 transition hover:text-teal-600/75 font-medium a-official" href="/#quienesSomos">Quiénes somos</a></li>
+          <li><a class="text-gray-600 transition hover:text-teal-600/75 font-medium a-official" href="/#content">Audiolibros</a></li>
+          <li><a class="text-gray-600 transition hover:text-teal-600/75 font-medium a-official" href="/#colaboradores">Colaboradores</a></li>
+        </ul>
+      </div>
+    )}
   </div>
 </header>
 <script>

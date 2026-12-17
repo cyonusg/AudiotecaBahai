@@ -1,6 +1,6 @@
 ---
 import Logo from '../components/Logo.astro';
-
+import InstagramLink from './InstagramLink.astro';
 ---
 <footer class="bg-secondary">
   <div class="relative xs:items-center mx-auto max-w-screen-xl px-4 py-4 sm:px-6 lg:px-8">
@@ -13,7 +13,7 @@ import Logo from '../components/Logo.astro';
 
       <!-- Navigation Links -->
       <div class="mt-6 lg:mt-0">
-        <nav aria-label="Footer Navigation">
+        <nav aria-label="Pie de página">
           <ul class="flex flex-wrap justify-center gap-6 md:gap-8 lg:justify-end">
             <li>
               <a class="text-white transition a-official" href="/#quienesSomos">Quiénes somos</a>
@@ -24,6 +24,14 @@ import Logo from '../components/Logo.astro';
             <li>
               <a class="text-white transition  a-official" href="/#colaboradores">Colaboradores</a>
             </li>
+            <li>
+              <InstagramLink class="align-top text-white hover:text-[#ffda80]" />
+            </li>
+            <li hidden id="privacy-settings">
+              <button type="button" aria-controls="analytics-consent" class="text-white a-official underline cursor-pointer">
+                Preferencias de privacidad
+              </button>
+            </li>
           </ul>
         </nav>
       </div>
@@ -33,7 +41,7 @@ import Logo from '../components/Logo.astro';
       Copyright &copy; 2025. Todos los derechos reservados.
     </p>
     <div>
-      <p class="text-center py-4 mb-6 mx-0 text-white"> Desarrollado por <a href="https://cyonusg.com" target="_blank" class="text-brand-primary font-bold">Cyonusg</a></p>
+      <p class="text-center py-4 mb-6 mx-0 text-white"> Desarrollado por <a href="https://cyonusg.com" target="_blank" class="text-[#ffda80] font-bold underline">Cyonusg</a></p>
     </div>
   </div>
 </footer>
@@ -50,6 +58,6 @@ import Logo from '../components/Logo.astro';
     height: auto;
   }
   .a-official:hover {
-    color: #a27e26;
+    color: #ffda80;
   }
 </style>

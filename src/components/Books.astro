@@ -1,170 +1,105 @@
 ---
-import { getCollection } from "astro:content";
+import type { getCatalogGroups } from '../lib/catalog';
 import Card from './Card.astro';
 
-// Obtener colecciones
-// Un valor menor de `order` aparece primero. Así cada estreno puede priorizarse
-// desde el frontmatter de su archivo Markdown.
-const books = (await getCollection("books")).sort(
-  (a, b) => (a.data.order ?? Number.MAX_SAFE_INTEGER) - (b.data.order ?? Number.MAX_SAFE_INTEGER)
-);
-const mcuj = (await getCollection("mcuj")).sort(
-  (a, b) => Number(b.data.tags?.includes("Estreno") ?? false) - Number(a.data.tags?.includes("Estreno") ?? false)
-);
-const prayers = await getCollection("prayers");
-
-// Lógica para imágenes
-const images = import.meta.glob('../assets/*.{png,jpg,jpeg,webp,svg}');
-const getImage = async (imgName: string) => {
-  if (!imgName) return null;
-  const imagePath = `../assets/${imgName}`;
-  const imageModule = images[imagePath] ? await images[imagePath]() : null;
-  return imageModule?.default.src;
-};
-
-// Preparar datos con imágenes
-const booksWithImages = await Promise.all(
-  books.map(async (book) => ({
-    ...book,
-    img: await getImage(book.data.image)
-  }))
-);
-
-const mcujWithImages = await Promise.all(
-  mcuj.map(async (message) => ({
-    ...message,
-    img: await getImage(message.data.image)
-  }))
-);
-
-const prayersWithImages = await Promise.all(
-  prayers.map(async (prayer) => ({
-    ...prayer,
-    img: await getImage(prayer.data.image)
-  }))
-);
+interface Props { description: string; groups: Awaited<ReturnType<typeof getCatalogGroups>> }
+const { groups, description } = Astro.props;
 ---
 
-<section id="content" class="p-4 pt-3 lg:pt-4">
+<section id="content" aria-label="Catálogo" class="p-4 pt-3 lg:pt-4">
   <div class="container mx-auto">
-    <!-- Tabs Navigation -->
-    <div class="flex space-x-2 mb-8 overflow-x-auto pb-2">
-      <button 
-        data-tab="books" 
-        class="px-4 py-2 rounded-t-lg font-medium transition-colors bg-gray-100 hover:bg-gray-200"
-        aria-pressed="false"
-        onclick="setActiveTab('books')"
-      >
-        Libros
-      </button>
-      <button 
-        data-tab="prayers" 
-        class="px-4 py-2 rounded-t-lg font-medium transition-colors bg-gray-100 hover:bg-gray-200"
-        aria-pressed="false"
-        onclick="setActiveTab('prayers')"
-      >
-        Oraciones
-      </button>
-      <button 
-        data-tab="mcuj" 
-        class="px-4 py-2 rounded-t-lg font-medium transition-colors bg-[#a27e26] text-white"
-        aria-pressed="true"
-        onclick="setActiveTab('mcuj')"
-      >
-        Mensajes de la Casa Universal de Justicia
-      </button>
-    </div>
-
-    <!-- Books Content -->
-    <div id="books-content" class="hidden grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-      {booksWithImages.map((book) => (
-        <Card 
-          title={book.data.title}
-          imgSrc={book.img}
-          detailUrl={book.slug === '6-mashriqul-adhkar' ? `/books/${book.slug}/` : undefined}
-          pubDate={book.data.pubDate}
-          description={book.body}
-          url={book.data.url}
-          target={book.data.target}
-          pdfUrl={book.data.pdfUrl}
-          tags={book.data.tags || []}
-          voices={book.data.voices || []}
-        />
+    <p class="mb-5 max-w-3xl text-gray-700">{description}</p>
+    <nav aria-label="Categorías" class="mb-8 flex flex-wrap gap-2 pb-2">
+      {groups.map(({ key, label }) => (
+        <a id={key + '-tab'} href={'#' + key + '-content'}
+          class="flex max-w-full items-center justify-center rounded-t-lg bg-gray-100 px-2 sm:px-4 py-2 text-center font-medium transition-colors hover:bg-gray-200 aria-selected:bg-[#906c20] aria-selected:text-white">
+          {key === 'mcuj' ? <span>Mensajes<span class="max-sm:sr-only"> de la Casa Universal de Justicia</span></span> : label}
+        </a>
       ))}
-    </div>
-
-    <!-- Prayers Content (initially hidden) -->
-    <div id="prayers-content" class="hidden grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-      {prayersWithImages.map((prayer) => (
-        <Card 
-          title={prayer.data.title}
-          imgSrc={prayer.img}
-          pubDate={prayer.data.pubDate}
-          description={prayer.body}
-          url={prayer.data.url}
-          target={prayer.data.target}
-          pdfUrl={prayer.data.pdfUrl}
-          tags={prayer.data.tags || []}
-          voices={prayer.data.voices || []}
-        />
-      ))}
-    </div>
-
-    <!-- MCUJ Content -->
-    <div id="mcuj-content" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-      {mcujWithImages.map((message) => (
-        <Card 
-          title={message.data.title}
-          imgSrc={message.img}
-          detailUrl={message.slug === '01082014' ? '/mensajes/01082014/' : undefined}
-          detailLabel="Ver mensaje"
-          pubDate={message.data.pubDate}
-          description={message.body}
-          url={message.slug === '01082014' ? '#' : message.data.url}
-          youtubeUrl={message.slug === '01082014' ? undefined : message.data.youtubeUrl}
-          target={message.data.target}
-          tags={message.data.tags || []}
-          voices={message.data.voices || []}
-        />
-      ))}
-    </div>
+    </nav>
+    {groups.map(({ key, label, items }) => (
+      <section id={key + '-content'} aria-labelledby={key + '-tab'} class="mb-8">
+        <h2 class="mb-4 text-2xl font-bold text-brand-primary">{label}</h2>
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+          {items.map((item, index) => (
+            <Card item={item} priority={key === 'mcuj' && index < 4} />
+          ))}
+        </div>
+      </section>
+    ))}
   </div>
+</section>
 
-  <script is:inline>
-    function setActiveTab(tab) {
-      // Hide all content
-      document.querySelectorAll('[id$="-content"]').forEach(el => {
-        el.classList.add('hidden');
-        el.classList.remove('grid');
+<script>
+  function initializeTabs() {
+    const nav = document.querySelector('#content nav');
+    if (!nav) return;
+    const tabs = Array.from(nav.querySelectorAll('a'));
+    const panels = tabs.map(tab => document.getElementById(tab.hash.slice(1)));
+    if (!tabs.length || panels.some(panel => !panel)) return;
+
+    function select(index: number) {
+      tabs.forEach((tab, i) => {
+        tab.tabIndex = i === index ? 0 : -1;
+        tab.setAttribute('aria-selected', String(i === index));
+        panels[i]!.hidden = i !== index;
       });
-      
-      // Show selected content
-      const content = document.getElementById(`${tab}-content`);
-      if (content) {
-        content.classList.remove('hidden');
-        content.classList.add('grid');
-      }
-      
-      // Update tab styles
-      document.querySelectorAll('[data-tab]').forEach(btn => {
-        btn.setAttribute('aria-pressed', String(btn.dataset.tab === tab));
-        if (btn.dataset.tab === tab) {
-          btn.classList.add('bg-[#a27e26]', 'text-white');
-          btn.classList.remove('bg-gray-100', 'hover:bg-gray-200');
-        } else {
-          btn.classList.remove('bg-[#a27e26]', 'text-white');
-          btn.classList.add('bg-gray-100', 'hover:bg-gray-200');
+    }
+
+    // El alto de la cita fija varía según el texto, el zoom y la pantalla.
+    const quote = document.getElementById('quote-bar');
+    const catalog = document.getElementById('content')!;
+    if (quote) {
+      const offset = () => {
+        const height = getComputedStyle(quote).position === 'sticky' ? quote.offsetHeight : 0;
+        document.documentElement.style.setProperty('--quote-height', height + 'px');
+      };
+      offset();
+      window.addEventListener('resize', offset);
+      if ('ResizeObserver' in window) new ResizeObserver(offset).observe(quote);
+    }
+
+    function followHash() {
+      const index = tabs.findIndex(tab => tab.hash === location.hash);
+      if (index >= 0) select(index);
+      if (index >= 0 || location.hash === '#content') catalog.scrollIntoView({ behavior: 'instant' });
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        select(index);
+        history.replaceState(history.state, '', tab.hash);
+      });
+      tab.addEventListener('keydown', event => {
+        const targets: Record<string, number> = {
+          ArrowRight: (index + 1) % tabs.length,
+          ArrowLeft: (index - 1 + tabs.length) % tabs.length,
+          Home: 0, End: tabs.length - 1,
+        };
+        if (event.key === ' ') {
+          event.preventDefault();
+          tab.click();
+        } else if (Object.hasOwn(targets, event.key)) {
+          event.preventDefault();
+          const next = tabs[targets[event.key]];
+          next.focus();
+          next.click();
         }
       });
-    }
-    
-    // Set initial active tab
-    document.addEventListener('DOMContentLoaded', () => setActiveTab('mcuj'));
-  </script>
-
-  <style>
-    [id$="-content"] {
-      transition: opacity 0.3s ease;
-    }
-  </style>
-</section>
+    });
+    window.addEventListener('hashchange', followHash);
+    nav.setAttribute('role', 'tablist');
+    tabs.forEach((tab, index) => {
+      tab.setAttribute('role', 'tab');
+      tab.setAttribute('aria-controls', panels[index]!.id);
+      panels[index]!.setAttribute('role', 'tabpanel');
+      panels[index]!.tabIndex = 0;
+      panels[index]!.querySelector('h2')?.classList.add('sr-only');
+    });
+    select(Math.max(0, tabs.findIndex(tab => tab.id === 'mcuj-tab')));
+    followHash();
+  }
+  initializeTabs();
+</script>

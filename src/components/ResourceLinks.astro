@@ -1,0 +1,35 @@
+---
+import type { CatalogItem } from '../lib/catalog';
+import { resourceCodes } from '../lib/resource-codes.mjs';
+
+interface Props {
+  item: CatalogItem;
+  featured?: boolean;
+}
+const { item, featured = false } = Astro.props;
+const { links, entry: { data } } = item;
+const reading = data.pdfUrl;
+const code = resourceCodes.get(item.id);
+const button = 'relative flex-1 min-w-24 rounded px-3 py-2 text-center text-sm font-semibold transition';
+const audio = 'bg-[#906c20] text-white hover:bg-[#795916]';
+---
+{!item.hasAudio && (
+  <p class="w-full text-sm text-gray-700">
+    {item.unconfirmedAudio ? 'Audio sin confirmar' : 'Proximamente'}
+  </p>
+)}
+{links.youtube && (
+  <a href={links.youtube} data-resource={code} data-destination="youtube" target="_blank" rel="noopener noreferrer"
+    class:list={[button, featured ? 'bg-[#c4302b] text-white hover:bg-[#9d2723]' : audio]}>YouTube</a>
+)}
+{links.spotify && (
+  <a href={links.spotify} data-resource={code} data-destination="spotify" target={data.target ?? '_blank'} rel="noopener noreferrer"
+    class:list={[button, featured ? 'bg-[#137d3a] text-white hover:bg-[#0d612c]' : audio]}>Spotify</a>
+)}
+{reading && (
+  <a href={reading} data-resource={code} data-destination={item.entry.collection === 'mcuj' ? 'texto' : 'pdf'}
+    target="_blank" rel="noopener noreferrer"
+    class:list={[button, 'bg-gray-200 hover:bg-gray-300 text-gray-800']}>
+    {item.entry.collection === 'mcuj' ? 'Leer mensaje' : 'Ver PDF'}
+  </a>
+)}

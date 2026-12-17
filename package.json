@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "test": "node --test",
+    "verify": "npm test -- --test-concurrency=1",
     "preview": "astro preview",
     "astro": "astro"
   },

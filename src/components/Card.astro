@@ -1,199 +1,109 @@
 ---
-interface Props {
-  title: string;
-  imgSrc: string | null;
-  pubDate: string;
-  description: string;
-  url: string;
-  youtubeUrl?: string;
-  target?: string;
-  detailUrl?: string;
-  detailLabel?: string;
-  pdfUrl?: string;
-  tags?: string[];
-  voices?: string[];
-}
+import { Image } from 'astro:assets';
+import { getCover, type CatalogItem } from '../lib/catalog';
+import { categories } from '../lib/editorial.mjs';
+import ResourceLinks from './ResourceLinks.astro';
 
-const { 
-  title, 
-  imgSrc, 
-  pubDate, 
-  description, 
-  url, 
-  youtubeUrl,
-  target, 
-  detailUrl,
-  detailLabel = "Ver audiolibro",
-  pdfUrl, 
-  tags = [], 
-  voices = [] 
-} = Astro.props;
-const isDisabled = url === "#";
-const isRelease = tags.includes("Estreno");
-const languages = tags.filter((tag) => tag !== "Estreno");
-const id = `modal-${Math.random().toString(36).substr(2, 9)}`;
+interface Props { item: CatalogItem; priority: boolean }
+const { item, priority } = Astro.props;
+const { entry, detailUrl, voices } = item;
+const { data, body, collection } = entry;
+const { title, tags = [] } = data;
+const action = collection === 'books' && !item.hasAudio ? 'Ver libro' : categories[collection].action;
+const cover = await getCover(data.image);
+const languages = data.edition?.language ?? tags.filter(tag => tag !== 'Estreno').join(', ');
+const { work } = data;
+const date = collection === 'mcuj' ? work?.date?.slice(0, 4)
+  : work?.approximateYear ? `Hacia ${work.approximateYear}`
+  : work?.publicationYear ? `Obra publicada en ${work.publicationYear}` : work?.date;
+const id = 'resumen-' + encodeURIComponent(item.id);
 ---
 
-<article class="flex flex-col bg-white transition hover:shadow-xl shadow-md rounded-lg overflow-hidden cursor-pointer" onclick={`document.getElementById('${id}').classList.remove('hidden')`}>
-  <!-- Imagen del libro -->
+<article class="relative flex flex-col bg-white transition hover:shadow-xl shadow-md rounded-lg overflow-hidden">
   <div class="relative">
-    {imgSrc ? (
-      <img
-        alt={title}
-        src={imgSrc}
-        class="aspect-square h-full w-full object-cover"
-      />
-    ) : (
-      <img
-        alt="Placeholder"
-        src="/images/placeholder.png"
-        class="aspect-square h-full w-full object-cover"
-      />
+    {cover && (
+      <Image src={cover} alt={collection === 'mcuj' ? `Portada del mensaje del ${title}` : `Portada de ${title}`}
+        width={Math.min(960, cover.width)} widths={[320, 384, 480, 640, 768, 960]} format="webp" quality={82}
+        sizes="(min-width: 96rem) 23rem, (min-width: 80rem) 19rem, (min-width: 64rem) 15rem, (min-width: 48rem) 23rem, (min-width: 40rem) 40rem, calc(100vw - 2rem)"
+        loading={priority ? 'eager' : 'lazy'} class="h-auto w-full" />
     )}
-    {isRelease && (
-      <span class="absolute top-0 left-0 rounded-br-lg bg-[#a27e26] px-3 py-2 text-xs font-bold uppercase tracking-wide text-white">
+    {tags.includes('Estreno') && (
+      <span class="absolute top-0 left-0 rounded-br-lg bg-[#86631b] px-3 py-2 text-xs font-bold uppercase tracking-wide text-white">
         Estreno
       </span>
     )}
-    <div class="absolute top-0 right-0 bg-white/75 p-2 rounded-bl-lg">
-      <time datetime={pubDate} class="block text-xs text-gray-700">
-        {pubDate}
-      </time>
-    </div>
+    {date && <span class="absolute top-0 right-0 bg-white/90 px-2 py-1 text-xs text-gray-700">{date}</span>}
   </div>
 
-  <!-- Contenido del libro -->
-  <div class="flex-1 flex flex-col p-4 sm:p-6">
-    <div class="flex-1">
-      <h3 class="font-bold text-custom-gold uppercase">
-        {title}
-      </h3>
-      <p class="mt-2 line-clamp-3 text-sm/relaxed text-gray-700">
-        {description}
-      </p>
-    </div>
-    
-    <!-- Botones de acción -->
-    <div class="mt-4 flex flex-wrap gap-2">
+  <div class="flex flex-1 flex-col p-4 sm:p-6">
+    <h3 class="font-bold text-custom-gold uppercase">{title}</h3>
+    <p class="synopsis mt-2 text-sm/relaxed text-gray-700">{body}</p>
+    <button type="button" hidden aria-haspopup="dialog" aria-controls={id}
+      class="summary mt-2 self-start text-sm font-medium text-[#795916] underline underline-offset-2">
+      Ver sinopsis<span class="sr-only"> de {title}</span>
+    </button>
+    <div class="mt-auto flex flex-wrap gap-2 pt-4">
       {detailUrl && (
-        <a
-          href={detailUrl}
-          class="flex-1 min-w-[120px] text-center bg-[#a27e26] hover:bg-[#8a6c21] text-white text-sm font-medium py-2 px-3 rounded transition"
-          onclick="event.stopPropagation()"
-        >
-          {detailLabel}
+        <a data-detail href={detailUrl}
+          class="relative w-full rounded bg-[#906c20] px-3 py-2 text-center text-sm font-semibold text-white hover:bg-[#795916]">
+          {action}<span class="sr-only"> de {title}</span>
         </a>
       )}
-      {!isDisabled && (
-        <a
-          href={url}
-          target={target}
-          class="flex-1 min-w-[120px] text-center bg-[#a27e26] hover:bg-[#8a6c21] text-white text-sm font-medium py-2 px-3 rounded transition flex items-center justify-center gap-1"
-          onclick="event.stopPropagation()"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM9.555 7.168A1 1 0 008 8v4a1 1 0 001.555.832l3-2a1 1 0 000-1.664l-3-2z" clip-rule="evenodd" />
-          </svg>
-          {youtubeUrl ? "Spotify" : "Escuchar"}
-        </a>
-      )}
-
-      {youtubeUrl && (
-        <a
-          href={youtubeUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="flex-1 min-w-[120px] text-center bg-[#a27e26] hover:bg-[#8a6c21] text-white text-sm font-medium py-2 px-3 rounded transition"
-          onclick="event.stopPropagation()"
-        >
-          YouTube
-        </a>
-      )}
-      
-      {pdfUrl && (
-        <a
-          href={pdfUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="flex-1 min-w-[120px] text-center bg-gray-200 hover:bg-gray-300 text-gray-800 text-sm font-medium py-2 px-3 rounded transition flex items-center justify-center gap-1"
-          onclick="event.stopPropagation()"
-        >
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-            <path fill-rule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clip-rule="evenodd" />
-          </svg>
-          Ver PDF
-        </a>
-      )}
+      <ResourceLinks item={item} />
     </div>
   </div>
 
-  <!-- Modal/Popup -->
-  <div id={id} class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4" onclick="event.stopPropagation(); this.classList.add('hidden')">
-    <div class="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto" onclick="event.stopPropagation()">
-      <div class="p-6">
-        <div class="flex justify-between items-start mb-4">
-          <h3 class="text-2xl font-bold text-custom-gold">{title}</h3>
-          <button 
-            onclick={`document.getElementById('${id}').classList.add('hidden')`}
-            class="text-gray-400 hover:text-gray-600"
-            aria-label="Cerrar"
-          >
-            ✕
-          </button>
-        </div>
-        
-        <div class="space-y-4">
-          <div>
-            <h4 class="font-semibold">Sinopsis:</h4>
-            <p class="text-gray-700">{description}</p>
-          </div>
-          
-          <div class="grid grid-cols-2 gap-4">
-            <div>
-              <h4 class="font-semibold">Idioma:</h4>
-              <p>{languages.length > 0 ? languages.join(', ') : 'No especificado'}</p>
-            </div>
-            <div>
-              <h4 class="font-semibold">Narrador:</h4>
-              <p>{voices && voices.length > 0 ? voices.join(', ') : 'Por definir'}</p>
-            </div>
-          </div>
-          
-          <div class="pt-4 flex flex-col space-y-2">
-            {!isDisabled && (
-              <a
-                href={url}
-                target={target}
-                class="w-full text-center bg-[#a27e26] hover:bg-[#8a6c21] text-white font-bold py-2 px-4 rounded transition"
-              >
-                {youtubeUrl ? "Spotify" : "Escuchar"}
-              </a>
-            )}
-
-            {youtubeUrl && (
-              <a
-                href={youtubeUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="w-full text-center bg-[#a27e26] hover:bg-[#8a6c21] text-white font-bold py-2 px-4 rounded transition"
-              >
-                YouTube
-              </a>
-            )}
-            
-            {pdfUrl && (
-              <a
-                href={pdfUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="w-full text-center bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded transition"
-              >
-                Ver PDF
-              </a>
-            )}
-          </div>
-        </div>
+  <dialog id={id} aria-labelledby={id + '-title'}
+    class="m-auto max-h-[90dvh] w-[min(42rem,92vw)] overflow-y-auto rounded-lg bg-white text-gray-900 shadow-xl backdrop:bg-black/55">
+    <div class="p-6">
+      <div class="mb-4 flex items-start justify-between gap-4">
+        <h3 id={id + '-title'} class="min-w-0 text-2xl font-bold text-custom-gold">{title}</h3>
+        <form method="dialog"><button type="submit" class="px-3 py-2" aria-label="Cerrar sinopsis">✕</button></form>
       </div>
+      <h4 class="font-semibold">Sinopsis</h4>
+      <p class="whitespace-pre-line text-gray-700">{body}</p>
+      <dl class="my-4 grid sm:grid-cols-2 gap-4">
+        {languages && <div><dt class="font-semibold">Idioma</dt><dd>{languages}</dd></div>}
+        {voices.length > 0 && <div><dt class="font-semibold">Narración</dt><dd>{voices.join(', ')}</dd></div>}
+      </dl>
+      <div class="flex flex-wrap gap-2"><ResourceLinks item={item} /></div>
     </div>
-  </div>
+  </dialog>
 </article>
+
+<style>
+  /* El control cubre la tarjeta. Los enlaces quedan por encima como elementos independientes. */
+  .summary::after { content: ''; position: absolute; inset: 0; cursor: pointer; }
+  article:has(.summary:not([hidden])) .synopsis {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+</style>
+
+<script>
+  if (typeof HTMLDialogElement !== 'undefined' && HTMLDialogElement.prototype.showModal) {
+    document.querySelectorAll<HTMLButtonElement>('button[aria-haspopup="dialog"]').forEach(trigger => {
+      const dialog = document.getElementById(trigger.getAttribute('aria-controls') ?? '');
+      if (!(dialog instanceof HTMLDialogElement)) return;
+      trigger.addEventListener('click', () => dialog.showModal());
+      // Mantener el recorrido dentro del diálogo también al llegar al último enlace.
+      dialog.addEventListener('keydown', event => {
+        if (event.key !== 'Tab') return;
+        const controls = dialog.querySelectorAll<HTMLElement>('button:not(:disabled), a[href]');
+        const first = controls[0];
+        const last = controls[controls.length - 1];
+        if (document.activeElement === (event.shiftKey ? first : last)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        }
+      });
+      dialog.addEventListener('close', () => trigger.focus({ preventScroll: true }));
+      dialog.addEventListener('click', event => {
+        if (event.target === dialog) dialog.close();
+      });
+      trigger.hidden = false;
+    });
+  }
+</script>

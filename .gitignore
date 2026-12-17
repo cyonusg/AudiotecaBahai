@@ -15,6 +15,9 @@ dist/
 .astro/
 .astro-cache/
 
+# Copias locales de imágenes sustituidas
+src/assets/*__
+
 # Env files
 .env
 .env.*

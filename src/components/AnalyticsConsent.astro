@@ -1,0 +1,35 @@
+<section id="analytics-consent" hidden tabindex="-1" aria-labelledby="analytics-title"
+  class="fixed bottom-3 left-3 z-[120] max-h-[80dvh] w-[min(32rem,calc(100%-1.5rem))] overflow-y-auto rounded-xl border border-stone-200 bg-white p-5 text-gray-900 shadow-xl">
+  <h2 id="analytics-title" class="text-lg font-bold text-brand-primary">Tu privacidad</h2>
+  <p id="analytics-choice" class="text-sm font-medium"></p>
+  <p class="mt-2 text-sm">
+    Con tu permiso, usamos cookies de Google Analytics para contar visitas y saber qué recursos
+    reciben más clics. Puedes usar toda la Audioteca si rechazas.
+  </p>
+  <details class="mt-2 text-sm">
+    <summary class="cursor-pointer underline">Qué datos se comparten</summary>
+    <p class="mt-2">
+      Al aceptar, se carga Google Tag Manager. Google puede recibir datos técnicos de tu navegador
+      e identificadores de cookies. Para contar los clics enviamos el código del recurso y el destino
+      elegido. No usamos estos datos para publicidad.
+    </p>
+    <p class="mt-2">
+      Guardamos tu elección en este navegador. Puedes cambiarla en «Preferencias de privacidad»
+      al pie de cada página.
+      <a href="https://policies.google.com/technologies/partner-sites?hl=es" target="_blank"
+        rel="noopener noreferrer" class="underline">Cómo usa Google los datos</a>
+    </p>
+  </details>
+  <div class="mt-4 flex flex-wrap gap-3">
+    <button type="button" value="denied" class="flex-1 cursor-pointer rounded border border-[#795916] px-4 py-2 font-semibold text-[#795916] hover:bg-stone-100">Rechazar</button>
+    <button type="button" value="granted" class="flex-1 cursor-pointer rounded bg-[#795916] px-4 py-2 font-semibold text-white hover:bg-[#604511]">Aceptar</button>
+  </div>
+</section>
+
+<script>
+  import { initAnalytics } from '../lib/analytics';
+  initAnalytics({
+    enabled: import.meta.env.PROD && location.origin === 'https://audiotecabahai.org',
+    approved: import.meta.env.PUBLIC_ANALYTICS_APPROVED !== 'false',
+  });
+</script>

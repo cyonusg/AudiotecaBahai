@@ -10,11 +10,11 @@
 }
 
 .text-brand-primary {
-  color: #a27e26;
+  color: #86631b;
 }
 
 .bg-brand-primary {
-  background-color: #a27e26;
+  background-color: #86631b;
 }
 
 .bg-brand {
@@ -28,4 +28,26 @@
 
 .bg-secondary {
   background-color: rgb(107, 21, 8);
+}
+body {
+  overflow-wrap: anywhere;
+}
+
+:focus-visible {
+  outline: 3px solid #174ea6;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px white;
+}
+
+footer :focus-visible {
+  outline-color: white;
+  box-shadow: none;
+}
+
+:where(main [id], main :focus-visible) {
+  scroll-margin-top: var(--quote-height, 0px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0s !important; }
 }

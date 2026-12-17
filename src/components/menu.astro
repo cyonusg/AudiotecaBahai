@@ -1,192 +1,103 @@
 ---
-import Logo from "./logo.astro";
+import Logo from "./Logo.astro";
+
+interface Props {
+  hideDesktopMenu?: boolean;
+  hideMobileMenu?: boolean;
+}
+
+const { hideDesktopMenu = false, hideMobileMenu = false } = Astro.props;
 ---
 
-<header class="bg-white py-1 shadow-md sticky top-0 z-100">
-  <div class="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8">
+<header class="bg-white py-1 shadow-md relative z-100">
+  <div class="mx-auto nav-container max-w-screen-xl px-4 sm:px-6 lg:px-8">
     <div class="flex h-16 items-center justify-between">
       <!-- Logo -->
       <div class="flex-1 md:flex md:items-center wrap-logo">
-        <a
-          class="flex items-center text-teal-600 hover:text-teal-700 transition-colors"
-          href="/#hero"
-        >
         <Logo />
-        </a>
       </div>
 
-      <!-- Desktop Navigation -->
-      <div class="hidden md:flex md:items-center md:gap-6">
-        <nav aria-label="Global">
-          <ul class="flex items-center gap-6 text-sm">
-            <li>
-              <a
-                class="text-gray-600 transition font-medium a-official"
-                href="/#hero"
-              >
-                Inicio
-              </a>
-            </li>
-            <li>
-            <li>
-              <a
-                class="text-gray-600 transition font-medium a-official"
-                href="/#quienesSomos"
-              >
-                Quienes Somos
-              </a>
-            </li>
-            <li>
-              <a
-                class="text-gray-600 transition font-medium a-official"
-                href="/#content"
-              >
-                AudioLibros
-              </a>
-            </li>
-            <li>
-              <a
-                class="text-gray-600 transition font-medium a-official"
-                href="/#colaboradores"
-              >
-                Colaboradores
-              </a>
-            </li>
-          </ul>
-        </nav>
-      </div>
+      {!hideDesktopMenu && (
+        <div class="desktop-menu">
+          <nav aria-label="Principal">
+            <ul class="flex items-center gap-6 text-sm">
+              <li><a class="text-gray-600 transition font-medium a-official" href="/#hero">Inicio</a></li>
+              <li><a class="text-gray-600 transition font-medium a-official" href="/#quienesSomos">Quienes Somos</a></li>
+              <li><a class="text-gray-600 transition font-medium a-official" href="/#content">AudioLibros</a></li>
+              <li><a class="text-gray-600 transition font-medium a-official" href="/#colaboradores">Colaboradores</a></li>
+            </ul>
+          </nav>
+        </div>
+      )}
 
-      <!-- Mobile Menu Button -->
-      <div class="md:hidden">
-        <button
-          id="menu-btn"
-          aria-label="Abrir menú"
-          aria-expanded="false"
-          class="p-2 text-gray-600 hover:text-indigo-600 rounded-md focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-600"
-        >
-          <svg
-            id="menu-icon-open"
-            class="h-6 w-6 block"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke-width="1.5"
-            stroke="currentColor"
-            aria-hidden="true"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"></path>
-          </svg>
-          <svg
-            id="menu-icon-close"
-            class="h-6 w-6 hidden"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke-width="1.5"
-            stroke="currentColor"
-            aria-hidden="true"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M6 18L18 6M6 6l12 12"></path>
-          </svg>
-        </button>
-      </div>
-    </div>
-
-    <!-- Mobile Navigation Links -->
-    <div
-      id="mobile-menu"
-      class="hidden md:hidden absolute top-full left-0 w-full bg-white shadow-lg py-2"
-    >
-      <ul class="flex flex-col space-y-1 px-4 pb-3 pt-2">
-        <li>
-          <a
-            class="text-gray-600 transition hover:text-teal-600/75 font-medium a-official"
-            href="/#quienesSomos"
-          >
-            Quiénes somos
-          </a>
-        </li>
-        <li>
-          <a
-            class="text-gray-600 transition hover:text-teal-600/75 font-medium a-official"
-            href="/#content"
-          >
-            Audiolibros
-          </a>
-        </li>
-        <li>
-          <a
-            class="text-gray-600 transition hover:text-teal-600/75 font-medium a-official"
-            href="/#colaboradores"
-          >
-            Colaboradores
-          </a>
-        </li>
-      </ul>
+      {!hideMobileMenu && (
+        <details class="mobile-menu">
+          <summary id="menu-btn" aria-controls="mobile-menu" aria-label="Menú principal"
+            class="cursor-pointer list-none rounded-md p-2 text-gray-600 hover:text-indigo-800">
+            <svg class="size-6" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" aria-hidden="true">
+              <path class="bars" stroke-linecap="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+              <path class="cross" stroke-linecap="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </summary>
+          <nav id="mobile-menu" aria-label="Principal" class="absolute top-full left-0 w-full overflow-y-auto bg-white shadow-lg">
+            <ul class="px-4 py-2">
+              <li><a class="block py-2 text-gray-600 font-medium a-official" href="/#quienesSomos">Quiénes somos</a></li>
+              <li><a class="block py-2 text-gray-600 font-medium a-official" href="/#content">Audiolibros</a></li>
+              <li><a class="block py-2 text-gray-600 font-medium a-official" href="/#colaboradores">Colaboradores</a></li>
+            </ul>
+          </nav>
+        </details>
+      )}
     </div>
   </div>
 </header>
 <script>
-  document.addEventListener("DOMContentLoaded", () => {
-    const menuLinks = document.querySelectorAll('a[href^="/#"]');
-    const sections = Array.from(menuLinks).map((link) => {
-      const targetId = link.getAttribute("href")?.substring(2); // Obtener el ID del destino
-      return document.getElementById(targetId);
-    });
-
-    const observerOptions = {
-      root: null,
-      rootMargin: "0px",
-      threshold: 0.6, // Activar cuando el 60% de la sección esté visible
+  const menu = document.querySelector<HTMLDetailsElement>('.mobile-menu');
+  if (menu) {
+    const closeOutside = (event: Event) => {
+      if (!menu.contains(event.target as Node)) menu.open = false;
     };
-
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        const targetId = entry.target.id;
-        const menuLink = document.querySelector(`a[href="/#${targetId}"]`);
-
+    document.addEventListener('click', closeOutside);
+    document.addEventListener('focusin', closeOutside);
+    menu.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && menu.open) {
+        menu.open = false;
+        menu.querySelector('summary')?.focus();
+      }
+    });
+    menu.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+      menu.open = false;
+    }));
+  }
+  const links = document.querySelectorAll<HTMLAnchorElement>('.desktop-menu a');
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
         if (entry.isIntersecting) {
-          // Desactivar todos los enlaces antes de activar el actual
-          menuLinks.forEach((link) => link.classList.remove("active"));
-          menuLink?.classList.add("active"); // Activar el enlace
+          links.forEach(link => link.classList.toggle('active', link.hash === '#' + entry.target.id));
         }
-      });
-    }, observerOptions);
-
-    sections.forEach((section) => {
-      if (section) observer.observe(section);
+      }
+    }, { threshold: 0.6 });
+    links.forEach(link => {
+      const target = document.getElementById(link.hash.slice(1));
+      if (target) observer.observe(target);
     });
-
-    // Cerrar el menú móvil al hacer clic en un enlace
-    const mobileMenu = document.getElementById("mobile-menu");
-    const menuBtn = document.getElementById("menu-btn");
-
-    menuLinks.forEach((link) => {
-      link.addEventListener("click", () => {
-        if (mobileMenu && !mobileMenu.classList.contains("hidden")) {
-          mobileMenu.classList.add("hidden");
-          menuBtn?.setAttribute("aria-expanded", "false");
-        }
-      });
-    });
-  });
+  }
 </script>
 
 <style>
-  .a-official:hover {
-    color: #a27e26;
+  .nav-container { container-type: inline-size; }
+  .wrap-logo { max-width: 9em; }
+  .a-official:hover, .active { color: #795916; }
+  .active { font-weight: bold; }
+  .mobile-menu[open] .bars, .mobile-menu:not([open]) .cross, .desktop-menu { display: none; }
+  summary::-webkit-details-marker { display: none; }
+  #mobile-menu { max-height: max(5rem, 100dvh - 4.5rem); }
+  @container (min-width: 43em) {
+    .mobile-menu { display: none; }
+    .desktop-menu { display: block; }
   }
-
-  .wrap-logo {
-    max-width: 9em;
-  }
-
-  .active {
-    color: #a27e26; /* Cambiar el color del enlace activo */
-    font-weight: bold; /* Opcional: resaltar el enlace activo */
+  @media (min-height: 34rem) and (scripting: enabled) {
+    header { position: sticky; top: 0; }
   }
 </style>

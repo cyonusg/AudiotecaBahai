@@ -1,19 +1,10 @@
 ---
-import { getCollection, getEntryBySlug, render } from "astro:content";
+import { getDetailPaths, type CatalogItem } from '../../lib/catalog';
+import ResourceDetail from '../../components/ResourceDetail.astro';
 
+interface Props { item: CatalogItem }
 export async function getStaticPaths() {
-  const posts = await getCollection('books');
-  return posts.map((post:any) => ({
-    params: { slug: post.slug },
-  }));
+  return getDetailPaths("books");
 }
-
-const { slug } = Astro.params;
-const entry = await getEntryBySlug('books', slug);
-if (!entry) {
-  throw new Error(`Book not found for slug: ${slug}`);
-}
-const { Content } = await render(entry);
 ---
-<h1 class="text-4xl font-bold text-brand-primary">{entry.data.title}</h1>
-<Content />
+<ResourceDetail item={Astro.props.item} />

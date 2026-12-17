@@ -1,11 +1,9 @@
 ---
-
+import InstagramLink from './InstagramLink.astro';
 ---
 
-<section class="bg-white lg:grid  " id="hero">
-  <div
-    class="mx-auto w-screen max-w-screen-xl px-4 py-4 sm:px-6 sm:py-24 lg:px-8 lg:py-4"
-  >
+<section class="bg-white px-4 py-4 sm:py-24 lg:py-4" id="hero">
+  <div class="container mx-auto">
     <div class="max-w-prose text-left">
       <h1 class="text-4xl font-bold  sm:text-5xl">
         Escucha la
@@ -17,7 +15,8 @@
         para que la fragancia de Su gracia pueda ser infundida en tu alma.
       </p>
 
-      <div class="mt-4 flex gap-4 sm:mt-6">
+      <div class="mt-4 flex flex-wrap gap-3 sm:mt-6 sm:gap-4">
+        <!-- Invitación al canal de WhatsApp oculta temporalmente.
         <a
           class="inline-block rounded border border-[#25D366] bg-[#25D366] px-5 py-3 font-medium text-white shadow-sm transition-colors hover:bg-[#128C7E] hover:border-[#128C7E]"
           href="https://whatsapp.com/channel/0029VbCGrnPInlqYuiICYD3m"
@@ -26,13 +25,15 @@
         >
           Canal de difusión de WhatsApp
         </a>
+        -->
 
         <a
-          class="inline-block rounded border border-[#a27e26] bg-[#a27e26] px-5 py-3 font-medium text-white shadow-sm transition-colors hover:bg-[#8a6c21] hover:border-[#8a6c21]"
+          class="inline-block rounded border border-[#86631b] bg-[#86631b] px-5 py-3 font-medium text-white shadow-sm transition-colors hover:bg-[#795916] hover:border-[#795916]"
           href="/#quienesSomos"
         >
           Quienes Somos
         </a>
+        <InstagramLink class="rounded border border-[#86631b] px-5 py-3 font-medium text-brand-primary hover:bg-amber-50" />
       </div>
     </div>
   </div>

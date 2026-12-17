@@ -1,0 +1,13 @@
+mes,pais,idioma,fuente,modalidad,modelo,fecha_corte,estado,planificadas,validas,pendientes,sin_respuesta_generativa,no_disponibles,menciones,citas_dominio,urls_citadas_distintas,impresiones,clics_busqueda,ctr,urls_elegibles,urls_indexadas,clics_salientes,escuchas_reportadas,referencia,observaciones
+,,,ChatGPT Search,panel manual,,,pendiente,14,,14,,,,,,,,,,,,,,
+,,,Google AI Overviews,panel manual,,,pendiente,14,,14,,,,,,,,,,,,,,
+,,,Google AI Mode,panel manual,,,pendiente,14,,14,,,,,,,,,,,,,,
+,,,Gemini,panel manual,,,pendiente,14,,14,,,,,,,,,,,,,,
+,,,Perplexity,panel manual,,,pendiente,14,,14,,,,,,,,,,,,,,
+,,,Google Search Console,búsqueda,,,pendiente,,,,,,,,,,,,,,,,,
+,,,Google Search Console,generativo si disponible,,,pendiente,,,,,,,,,,,,,,,,,
+,,,Bing Webmaster Tools,búsqueda,,,pendiente,,,,,,,,,,,,,,,,,
+,,,Bing Webmaster Tools,citas agregadas si disponibles,,,pendiente,,,,,,,,,,,,,,,,,
+,,,Audioteca,clics salientes,,,inactivo,,,,,,,,,,,,,,,,,
+,,,Spotify,métricas de plataforma,,,pendiente,,,,,,,,,,,,,,,,,
+,,,YouTube,métricas de plataforma,,,pendiente,,,,,,,,,,,,,,,,,

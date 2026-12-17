@@ -8,17 +8,21 @@ import Books from '../components/Books.astro';
 import Collaborators from '../components/Collaborators.astro';
 import Footer from '../components/Footer.astro';
 import "../styles/global.css";
+import { getCatalogGroups } from '../lib/catalog';
+import { homeMetadata } from '../lib/seo';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const groups = await getCatalogGroups();
+const metadata = homeMetadata(groups.flatMap(group => group.items));
 ---
 
-<Layout title="Audioteca Bahá'í">
+<Layout metadata={metadata}>
 	<Menu />
 	<Quotes />
-	<Hero />
-	<Books />
-	<Mission />
-	<Collaborators />
+	<main>
+		<Hero />
+		<Books groups={groups} description={metadata.description} />
+		<Mission />
+		<Collaborators />
+	</main>
 	<Footer />
 </Layout>

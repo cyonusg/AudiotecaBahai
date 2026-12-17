@@ -1,0 +1,121 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import { getCover, type CatalogItem } from '../lib/catalog';
+import { detailMetadata } from '../lib/seo';
+import Layout from '../layouts/Layout.astro';
+import Menu from './menu.astro';
+import Footer from './Footer.astro';
+import ResourceLinks from './ResourceLinks.astro';
+import '../styles/global.css';
+
+interface Props { item: CatalogItem }
+const { item } = Astro.props;
+const { entry, voices, postProduction } = item;
+const { data } = entry;
+const { work, edition, recording } = data;
+const metadata = detailMetadata(item);
+const { name, kind, breadcrumbs, description, time } = metadata;
+const cover = await getCover(data.image);
+const { Content } = await render(entry);
+const credits = [work, edition, recording].flatMap(entity => entity?.credits ?? []);
+const roles = { author: 'Autoría', compiler: 'Compilación', translator: 'Traducción', editor: 'Edición' };
+const people = Object.entries(roles).map(([role, label]) => ({
+  label, value: [...new Set(credits.filter(person => person.roles.some(r => r === role)).map(person => person.name))].join(', '),
+}));
+people.push({ label: 'Narración', value: voices.join(', ') }, { label: 'Postproducción', value: postProduction ?? '' });
+const sources = [...new Set([work?.source, edition?.source, recording?.source, ...credits.map(c => c.source)]
+  .filter((source): source is string => Boolean(source)))];
+const chapters = recording?.chapters ?? [];
+const returnUrl = breadcrumbs[1].href;
+---
+<Layout metadata={metadata} image={cover?.src}>
+  <Menu hideDesktopMenu hideMobileMenu />
+  <main class="bg-stone-50">
+    <section class="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+      <nav aria-label="Ruta de navegación" class="text-sm text-[#6b5218]">
+        <ol class="flex flex-wrap items-center gap-2">
+          {breadcrumbs.map(({ name, href }, index) => (
+            <li aria-current={index === breadcrumbs.length - 1 ? 'page' : undefined}>
+              {index > 0 && <span aria-hidden="true">/ </span>}
+              {index === breadcrumbs.length - 1 ? name : <a class="underline" href={href}>{name}</a>}
+            </li>
+          ))}
+        </ol>
+      </nav>
+      <div class="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(280px,0.8fr)_minmax(0,1.2fr)] lg:items-start">
+        <div class="cover-panel">
+          {cover && (
+            <Image src={cover} alt={`Portada de ${name}`} loading="eager" fetchpriority="high"
+              width={Math.min(960, cover.width)} widths={[320, 384, 480, 640, 768, 960]} format="webp" quality={82}
+              sizes="(min-width: 64rem) min(40vw, 28rem), (min-width: 30rem) 28rem, calc(100vw - 2rem)"
+              class="mx-auto h-auto w-full max-w-md rounded-xl shadow-xl" />
+          )}
+          <div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+            <ResourceLinks item={item} featured />
+          </div>
+        </div>
+        <article class="min-w-0 rounded-xl bg-white p-5 shadow-sm sm:p-8">
+          <p class="text-sm font-semibold uppercase tracking-[0.18em] text-[#795916]">{kind}</p>
+          <h1 class="mt-2 text-3xl font-bold text-gray-900 sm:text-5xl">{data.title}</h1>
+          <p class="mt-5 text-lg leading-relaxed text-gray-700">{description}</p>
+          <dl class="mt-8 grid gap-5 border-y border-stone-200 py-6 sm:grid-cols-2">
+            {people.filter(p => p.value).map(({ label, value }) => (
+              <div><dt class="text-sm font-semibold text-gray-600">{label}</dt><dd class="mt-1 text-gray-900">{value}</dd></div>
+            ))}
+            {time && (
+              <div><dt class="text-sm font-semibold text-gray-600">Duración</dt>
+                <dd class="mt-1 text-gray-900"><time datetime={time.iso}>{time.label}</time></dd>
+              </div>
+            )}
+            {sources.map(source => (
+              <div>
+                <dt class="text-sm font-semibold text-gray-600">Fuente de referencia</dt>
+                <dd class="mt-1 break-words text-gray-900">
+                  {source.startsWith('https://')
+                    ? <a href={source} class="text-[#6b5218] underline">{['www.bahai.org', 'reference.bahai.org'].includes(new URL(source).hostname) ? 'Biblioteca de Referencia Bahá’í' : new URL(source).hostname}</a>
+                    : source}
+                </dd>
+              </div>
+            ))}
+            {!sources.length && data.pdfUrl && (
+              <div><dt class="text-sm font-semibold text-gray-600">Fuente</dt><dd><a href={data.pdfUrl} class="underline">{new URL(data.pdfUrl).hostname}</a></dd></div>
+            )}
+          </dl>
+          <div class="mt-8 space-y-4 text-gray-700">
+            <h2 class="text-xl font-semibold">Sinopsis</h2>
+            {data.intro && data.description?.trim() && !entry.body?.trim().startsWith(data.description.trim()) && (
+              <p class="whitespace-pre-line">{data.description}</p>
+            )}
+            <Content />
+          </div>
+          {chapters.length > 0 && (
+            <section class="mt-8">
+              <h2 class="text-xl font-semibold">Capítulos</h2>
+              <ol class="mt-3 list-inside list-decimal space-y-2">
+                {chapters.map(chapter => (
+                  <li id={`capitulo-${chapter.id}`} value={chapter.position}>
+                    <a class="underline" href={`#capitulo-${chapter.id}`}>{chapter.title}</a>
+                    {chapter.source && (chapter.source.startsWith('https://')
+                      ? <a class="ml-2 underline" href={chapter.source}>Fuente del capítulo</a>
+                      : <span> · {chapter.source}</span>)}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+          <a href={returnUrl} class="mt-8 inline-flex items-center gap-2 text-sm font-medium text-[#6b5218] underline">
+            <span aria-hidden="true">←</span> Volver al catálogo
+          </a>
+        </article>
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Layout>
+
+<style>
+  @media (min-width: 64rem) and (min-height: 48rem) {
+    .cover-panel { position: sticky; top: 6rem; }
+  }
+</style>

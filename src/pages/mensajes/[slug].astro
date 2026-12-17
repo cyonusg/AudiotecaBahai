@@ -1,0 +1,10 @@
+---
+import { getDetailPaths, type CatalogItem } from '../../lib/catalog';
+import ResourceDetail from '../../components/ResourceDetail.astro';
+
+interface Props { item: CatalogItem }
+export async function getStaticPaths() {
+  return getDetailPaths("mcuj");
+}
+---
+<ResourceDetail item={Astro.props.item} />
